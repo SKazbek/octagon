@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fighter_photo %}
+
+{% block body_class %}page-rankings{% endblock %}
+{% block page_id %}rankings{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--rankings">
+  <div class="container page-head__inner">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__dot"></span> Официальные рейтинги UFC</p>
+      <h1 class="page-title">Рейтинги <span>UFC</span></h1>
+      <p class="page-lead">Pound-for-pound и сильнейшие бойцы всех дивизионов. Чемпионы отмечены золотом, стрелки показывают изменение позиции после последнего обновления.</p>
+    </div>
+    <div class="rankings-updated">
+      <span class="rankings-updated__label">Обновлено</span>
+      <strong>{{ synced_label }}</strong>
+      <a href="{{ source_url }}/rankings" target="_blank" rel="noopener noreferrer">Сверить с UFC.com ↗</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--rankings">
+  <div class="container rankings-layout">
+    <aside class="rankings-nav" aria-label="Навигация по рейтингам">
+      <div class="rankings-nav__sticky">
+        <p class="rankings-nav__title">Группы</p>
+        <a href="#p4p-men">Мужской P4P</a>
+        <a href="#p4p-women">Женский P4P</a>
+        <p class="rankings-nav__sub">Мужские дивизионы</p>
+        {% for g in men_divisions %}<a href="#{{ g.slug }}">{{ g.short }}</a>{% endfor %}
+        <p class="rankings-nav__sub">Женские дивизионы</p>
+        {% for g in women_divisions %}<a href="#{{ g.slug }}">{{ g.short }}</a>{% endfor %}
+      </div>
+    </aside>
+
+    <div class="rankings-main">
+      {% for g in p4p %}
+        <section class="rank-group rank-group--p4p" id="{{ g.slug }}">
+          <header class="rank-group__head">
+            <div>
+              <p class="kicker">Независимо от весовой категории</p>
+              <h2 class="rank-group__title">{{ g.ru }}</h2>
+            </div>
+            <span class="pill pill--muted">{{ g.rows | length }} позиций</span>
+          </header>
+          <div class="rank-list">
+            {% for row in g.rows %}
+              <a class="rank-row {% if row.rank == 1 %}rank-row--first{% endif %}" href="{{ row.url }}">
+                <span class="rank-row__rank">{{ row.rank }}</span>
+                {{ fighter_photo(row.view, 'portrait--rank') if row.view else '' }}
+                <span class="rank-row__main">
+                  <span class="rank-row__name">{{ row.name }}</span>
+                  <span class="rank-row__meta">
+                    {{ row.division_ru or 'Дивизион не указан' }}
+                    {% if row.view and row.view.is_champion %}<span class="dot">·</span> <span class="rank-row__champ">чемпион</span>{% endif %}
+                  </span>
+                </span>
+                <span class="rank-row__record">{{ row.record or '—' }}</span>
+                <span class="rank-row__change">
+                  {% if row.change_delta and row.change_delta > 0 %}
+                    <span class="change change--up" title="{{ row.change_raw }}">▲ {{ row.change_delta }}</span>
+                  {% elif row.change_delta and row.change_delta < 0 %}
+                    <span class="change change--down" title="{{ row.change_raw }}">▼ {{ -row.change_delta }}</span>
+                  {% elif row.change_label == 'NEW' %}
+                    <span class="change change--new" title="{{ row.change_raw or 'Новичок рейтинга' }}">NEW</span>
+                  {% else %}
+                    <span class="change change--flat" title="{{ row.change_raw or 'Без изменений' }}">—</span>
+                  {% endif %}
+                </span>
+                <span class="rank-row__arrow" aria-hidden="true">→</span>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+
+      {% for g in men_divisions + women_divisions %}
+        <section class="rank-group" id="{{ g.slug }}">
+          <header class="rank-group__head">
+            <div>
+              <p class="kicker">{{ 'Мужской дивизион' if g.gender == 'men' else 'Женский дивизион' }} · {{ g.name }}</p>
+              <h2 class="rank-group__title">{{ g.ru }}</h2>
+            </div>
+            <span class="pill pill--muted">Топ-15</span>
+          </header>
+
+          {% if g.champion %}
+            <a class="champion-banner" href="{{ g.champion.url }}">
+              <span class="champion-banner__crown" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 1.8 1.1L21 9l-9 12L3 9l2.2-4.9A2 2 0 0 1 7 3Zm-.2 2L5.2 8.5h3.1L9.5 5H6.8Zm5.2 0h-2.5L8.3 8.5h2.2L12 5Zm2.8 0h-2.7l1.2 3.5h2.2L15.3 5h-.5Zm2.9 0h-2.7l-1.2 3.5h2.2L17 5h-.3Z"/></svg>
+              </span>
+              {{ fighter_photo(g.champion.view, 'portrait--champion') if g.champion.view else '' }}
+              <span class="champion-banner__info">
+                <span class="champion-banner__label">Действующий чемпион</span>
+                <span class="champion-banner__name">{{ g.champion.name }}</span>
+                <span class="champion-banner__meta">
+                  {{ g.ru }}{% if g.champion.record %} · рекорд {{ g.champion.record }}{% endif %}
+                </span>
+              </span>
+              <span class="champion-banner__cta">Профиль <span aria-hidden="true">→</span></span>
+            </a>
+          {% else %}
+            <div class="champion-banner champion-banner--vacant">
+              <span class="champion-banner__crown" aria-hidden="true">★</span>
+              <span class="champion-banner__info">
+                <span class="champion-banner__label">Чемпион</span>
+                <span class="champion-banner__name">Пояс вакантен</span>
+              </span>
+            </div>
+          {% endif %}
+
+          {% if g.rows %}
+            <div class="rank-table" role="table" aria-label="Рейтинг: {{ g.ru }}">
+              <div class="rank-table__head" role="row">
+                <span role="columnheader">№</span>
+                <span role="columnheader">Боец</span>
+                <span role="columnheader">Рекорд</span>
+                <span role="columnheader">Изм.</span>
+                <span role="columnheader" aria-hidden="true"></span>
+              </div>
+              {% for row in g.rows %}
+                <a class="rank-row rank-row--table" href="{{ row.url }}" role="row">
+                  <span class="rank-row__rank" role="cell">{{ row.rank }}</span>
+                  <span class="rank-row__fighter" role="cell">
+                    {{ fighter_photo(row.view, 'portrait--rank') if row.view else '' }}
+                    <span class="rank-row__main">
+                      <span class="rank-row__name">{{ row.name }}</span>
+                      <span class="rank-row__meta">
+                        {% if row.view and row.view.primary_badge %}{{ row.view.primary_badge.label }}{% else %}{{ row.view.division_ru if row.view else g.ru }}{% endif %}
+                      </span>
+                    </span>
+                  </span>
+                  <span class="rank-row__record" role="cell">{{ row.record or '—' }}</span>
+                  <span class="rank-row__change" role="cell">
+                    {% if row.change_delta and row.change_delta > 0 %}
+                      <span class="change change--up" title="{{ row.change_raw }}">▲ {{ row.change_delta }}</span>
+                    {% elif row.change_delta and row.change_delta < 0 %}
+                      <span class="change change--down" title="{{ row.change_raw }}">▼ {{ -row.change_delta }}</span>
+                    {% elif row.change_label == 'NEW' %}
+                      <span class="change change--new" title="{{ row.change_raw or 'Новичок рейтинга' }}">NEW</span>
+                    {% else %}
+                      <span class="change change--flat" title="{{ row.change_raw or 'Без изменений' }}">—</span>
+                    {% endif %}
+                  </span>
+                  <span class="rank-row__arrow" role="cell" aria-hidden="true">→</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-note">В этом дивизионе пока нет рейтинговых бойцов.</p>
+          {% endif %}
+        </section>
+      {% endfor %}
+
+      <p class="rankings-footnote">
+        Рейтинги формируются комиссией UFC и публикуются на официальном сайте. <a href="{{ source_url }}/rankings" target="_blank" rel="noopener noreferrer">Первоисточник →</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

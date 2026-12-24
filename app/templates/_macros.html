@@ -1,0 +1,64 @@
+{# Общие макросы шаблонов #}
+
+{% macro fighter_photo(view, css_class='', eager=False) -%}
+  {%- set photo = view.photo or view.hero_photo -%}
+  {%- set alt = view.name ~ ' — боец UFC' -%}
+  <span class="portrait {{ css_class }} {% if photo %}has-photo{% endif %}">
+    <span class="portrait__initials" aria-hidden="true">{{ view.initials }}</span>
+    {% if photo %}
+      <img class="portrait__img" src="{{ photo }}" alt="{{ alt }}" loading="{{ 'eager' if eager else 'lazy' }}" decoding="async" referrerpolicy="no-referrer" onerror="this.classList.add('is-broken');this.parentElement.classList.remove('has-photo')">
+    {% endif %}
+  </span>
+{%- endmacro %}
+
+{% macro badge(b, small=False) -%}
+  <span class="badge badge--{{ b.kind }}{% if small %} badge--sm{% endif %}" title="{{ b.title }}">{{ b.short if small else b.label }}</span>
+{%- endmacro %}
+
+{% macro fighter_card(view, compact=False) -%}
+  <a class="fighter-card{% if compact %} fighter-card--compact{% endif %}" href="{{ view.url }}" aria-label="{{ view.name }} — профиль бойца">
+    <span class="fighter-card__media">
+      {{ fighter_photo(view, 'portrait--card') }}
+      {% if view.primary_badge %}
+        <span class="fighter-card__ribbon fighter-card__ribbon--{{ view.primary_badge.kind }}">{{ view.primary_badge.short }}</span>
+      {% endif %}
+    </span>
+    <span class="fighter-card__body">
+      <span class="fighter-card__name">{{ view.name }}</span>
+      {% if view.nickname %}
+        <span class="fighter-card__nick">«{{ view.nickname }}»</span>
+      {% else %}
+        <span class="fighter-card__nick fighter-card__nick--empty">Боец UFC</span>
+      {% endif %}
+      <span class="fighter-card__meta">
+        <span class="fighter-card__division">{{ view.division_short if compact else view.division_ru }}</span>
+        <span class="fighter-card__record" title="Победы–поражения–ничьи">{{ view.record_display }}</span>
+      </span>
+      {% if not compact and view.badges|length > 1 %}
+        <span class="fighter-card__badges">
+          {% for b in view.badges[1:3] %}{{ badge(b, small=True) }}{% endfor %}
+        </span>
+      {% endif %}
+    </span>
+  </a>
+{%- endmacro %}
+
+{% macro flag_or_placeholder(photo, name, initials_text, css_class='') -%}
+  <span class="portrait {{ css_class }} {% if photo %}has-photo{% endif %}">
+    <span class="portrait__initials" aria-hidden="true">{{ initials_text }}</span>
+    {% if photo %}
+      <img class="portrait__img" src="{{ photo }}" alt="{{ name }}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.classList.add('is-broken');this.parentElement.classList.remove('has-photo')">
+    {% endif %}
+  </span>
+{%- endmacro %}
+
+{% macro event_badge(event) -%}
+  {% if event.is_upcoming %}<span class="pill pill--live">Скоро</span>{% else %}<span class="pill">Завершено</span>{% endif %}
+{%- endmacro %}
+
+{% macro event_date_block(event) -%}
+  <span class="date-block" aria-hidden="true">
+    <span class="date-block__day">{{ event.date.day }}</span>
+    <span class="date-block__month">{{ event.date.month_short }}</span>
+  </span>
+{%- endmacro %}
