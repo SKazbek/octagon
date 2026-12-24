@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, fighter_photo %}
+
+{% block body_class %}page-fighter{% endblock %}
+{% block page_id %}fighter{% endblock %}
+
+{% block content %}
+{% set parts = fighter.name.split(' ') %}
+<article class="fighter">
+  <section class="fighter-hero {% if fighter.is_champion %}fighter-hero--champion{% endif %}">
+    <div class="fighter-hero__bg" aria-hidden="true"></div>
+    <div class="fighter-hero__watermark" aria-hidden="true">{{ parts[-1] | upper }}</div>
+    <div class="container">
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a><span>/</span>
+        <a href="/fighters">Бойцы</a><span>/</span>
+        <span aria-current="page">{{ fighter.name }}</span>
+      </nav>
+
+      <div class="fighter-hero__grid">
+        <div class="fighter-hero__copy">
+          <div class="fighter-hero__badges">
+            {% for b in fighter.badges %}{{ badge(b) }}{% endfor %}
+            {% if fighter.status %}
+              <span class="badge badge--plain">{{ fighter.status }}</span>
+            {% endif %}
+          </div>
+          <h1 class="fighter-hero__name">
+            <span>{{ parts[0] }}</span>
+            {% if parts|length > 1 %}<strong>{{ parts[1:] | join(' ') }}</strong>{% endif %}
+          </h1>
+          {% if fighter.nickname %}
+            <p class="fighter-hero__nick">«{{ fighter.nickname }}»</p>
+          {% endif %}
+          <dl class="fighter-hero__facts">
+            <div>
+              <dt>Рекорд</dt>
+              <dd class="fighter-hero__record">{{ fighter.wins }}<span>-</span>{{ fighter.losses }}<span>-</span>{{ fighter.draws }}</dd>
+            </div>
+            <div>
+              <dt>Дивизион</dt>
+              <dd>{{ fighter.division_ru }}</dd>
+            </div>
+            {% if fighter.age is not none %}
+              <div>
+                <dt>Возраст</dt>
+                <dd>{{ fighter.age }}</dd>
+              </div>
+            {% endif %}
+            {% if fighter.place_of_birth %}
+              <div>
+                <dt>Родом из</dt>
+                <dd>{{ fighter.place_of_birth }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+          <div class="fighter-hero__actions">
+            <a class="btn btn--primary" href="{{ fighter.source_url }}" target="_blank" rel="noopener noreferrer">
+              Профиль на UFC.com
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+            </a>
+            <button class="btn btn--ghost" type="button" data-favorite="{{ fighter.slug }}" data-favorite-name="{{ fighter.name }}">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4 6.4 20.3l1.1-6.2L3 9.7l6.2-.9L12 3Z"/></svg>
+              <span data-favorite-label>В избранное</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fighter-hero__visual">
+          <div class="fighter-hero__glow" aria-hidden="true"></div>
+          {% if fighter.hero_photo %}
+            <img class="fighter-hero__cutout" src="{{ fighter.hero_photo }}" alt="{{ fighter.name }} — боец UFC" referrerpolicy="no-referrer" fetchpriority="high"
+                 onerror="this.style.display='none';document.getElementById('fighter-fallback').classList.add('is-visible')">
+          {% endif %}
+          <div class="fighter-hero__fallback {% if not fighter.hero_photo %}is-visible{% endif %}" id="fighter-fallback" aria-hidden="true">
+            <span>{{ fighter.initials }}</span>
+          </div>
+        </div>
+      </div>
+
+      {% if fighter.hero_summary %}
+        <div class="fighter-hero__summary">
+          {% for item in fighter.hero_summary %}
+            <div class="summary-stat">
+              <strong>{{ item.value }}</strong>
+              <span>{{ item.label }}</span>
+            </div>
+          {% endfor %}
+          <div class="summary-stat summary-stat--record">
+            <strong>{{ fighter.record_display }}</strong>
+            <span>рекорд в MMA</span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if fighter.next_fight %}
+    {% set nf = fighter.next_fight %}
+    <section class="next-fight">
+      <div class="container">
+        <a class="next-fight__card" href="{{ nf.url }}">
+          <span class="next-fight__label"><span class="pill pill--live"><span class="pill__dot"></span> Следующий бой</span></span>
+          <span class="next-fight__main">
+            <span class="next-fight__vs">
+              <span class="next-fight__name">{{ fighter.name }}</span>
+              <span class="next-fight__x">vs</span>
+              <span class="next-fight__name">{{ nf.opponent_name }}</span>
+            </span>
+            <span class="next-fight__meta">{{ nf.name }} · {{ nf.date.long }}{% if nf.date.has_date %} · {{ nf.date.time_msk }}{% endif %}{% if nf.is_title %} · титульный бой{% endif %}</span>
+          </span>
+          <span class="next-fight__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="container fighter-layout">
+    <div class="fighter-main">
+      {% if fighter.bio_items %}
+        <section class="panel" id="bio">
+          <div class="panel__head">
+            <h2>Анкета</h2>
+            <span class="panel__hint">Основные данные из профиля UFC</span>
+          </div>
+          <dl class="bio-grid">
+            {% for item in fighter.bio_items %}
+              <div class="bio-grid__item">
+                <dt>{{ item.label }}</dt>
+                <dd>{{ item.value }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </section>
+      {% endif %}
+
+      <section class="panel" id="stats">
+        <div class="panel__head">
+          <h2>Статистика</h2>
+          <span class="panel__hint">Средние значения и проценты за всю карьеру в UFC</span>
+        </div>
+        {% if fighter.stats_view.has_any %}
+          {% if fighter.stats_view.rings %}
+            <div class="accuracy-grid">
+              {% for ring in fighter.stats_view.rings %}
+                <div class="accuracy">
+                  <div class="accuracy__ring">
+                    <svg viewBox="0 0 100 100" width="112" height="112" aria-hidden="true">
+                      <circle cx="50" cy="50" r="42" class="accuracy__track"/>
+                      <circle cx="50" cy="50" r="42" class="accuracy__value" stroke-dasharray="{{ (ring.pct * 2.6389) | round(1) }} 263.9" transform="rotate(-90 50 50)"/>
+                    </svg>
+                    <div class="accuracy__center">
+                      <strong>{{ ring.pct }}<small>%</small></strong>
+                      <span>{{ ring.value }}</span>
+                    </div>
+                  </div>
+                  <div class="accuracy__copy">
+                    <h3>{{ ring.title }}</h3>
+                    <p class="accuracy__caption">{{ ring.caption }}</p>
+                    <p class="accuracy__note">{{ ring.note }}</p>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if fighter.stats_view.metrics %}
+            <div class="metrics-grid">
+              {% for m in fighter.stats_view.metrics %}
+                <div class="metric">
+                  <span class="metric__label">{{ m.label }}</span>
+                  <span class="metric__value">{{ m.value }}{% if m.suffix == '%' and m.value != '—' %}<small>%</small>{% endif %}</span>
+                  {% if m.suffix and m.suffix != '%' %}<span class="metric__suffix">{{ m.suffix }}</span>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="bars-grid">
+            {% for block_title, items in [('Значимые удары по зонам', fighter.stats_view.targets), ('Значимые удары по позициям', fighter.stats_view.positions), ('Победы по способу', fighter.stats_view.methods)] %}
+              {% if items %}
+                <div class="bars">
+                  <h3 class="bars__title">{{ block_title }}</h3>
+                  {% for item in items %}
+                    <div class="bars__row">
+                      <span class="bars__label">{{ item.label }}</span>
+                      <span class="bars__count">{{ item.value }}</span>
+                      <span class="bars__pct">{{ item.pct }}%</span>
+                      <span class="bars__track"><span class="bars__fill" style="width: {{ item.pct }}%"></span></span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel__empty">
+            <p>Подробная статистика появится после синхронизации профиля с UFC.com.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="panel" id="fights">
+        <div class="panel__head">
+          <h2>История боёв <span class="panel__count">{{ fighter.fights_count }}</span></h2>
+          <span class="panel__hint">Только поединки в UFC по данным официального сайта</span>
+        </div>
+        {% if fighter.fights %}
+          <ol class="fight-list">
+            {% for f in fighter.fights %}
+              <li class="fight-card fight-card--{{ f.outcome or 'unknown' }}">
+                <div class="fight-card__result">
+                  {% if f.outcome == 'win' %}
+                    <span class="fight-card__badge fight-card__badge--win">Победа</span>
+                  {% elif f.outcome == 'loss' %}
+                    <span class="fight-card__badge fight-card__badge--loss">Поражение</span>
+                  {% elif f.outcome == 'draw' %}
+                    <span class="fight-card__badge fight-card__badge--draw">Ничья</span>
+                  {% elif f.outcome == 'nc' %}
+                    <span class="fight-card__badge fight-card__badge--draw">Несостоявшийся</span>
+                  {% else %}
+                    <span class="fight-card__badge fight-card__badge--unknown">Бой</span>
+                  {% endif %}
+                  <span class="fight-card__date">{{ f.date.display }}</span>
+                </div>
+
+                <div class="fight-card__body">
+                  <div class="fight-card__opponent">
+                    <span class="fight-card__vs">против</span>
+                    {% if f.opponent_url %}
+                      <a class="fight-card__opp" href="{{ f.opponent_url }}">
+                        <span class="portrait portrait--opp {% if f.opponent_image %}has-photo{% endif %}">
+                          <span class="portrait__initials" aria-hidden="true">{{ f.opponent_initials }}</span>
+                          {% if f.opponent_image %}
+                            <img class="portrait__img" src="{{ f.opponent_image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('is-broken');this.parentElement.classList.remove('has-photo')">
+                          {% endif %}
+                        </span>
+                        <span class="fight-card__opp-name">{{ f.opponent_name }}</span>
+                      </a>
+                    {% else %}
+                      <span class="fight-card__opp">
+                        <span class="portrait portrait--opp {% if f.opponent_image %}has-photo{% endif %}">
+                          <span class="portrait__initials" aria-hidden="true">{{ f.opponent_initials }}</span>
+                          {% if f.opponent_image %}
+                            <img class="portrait__img" src="{{ f.opponent_image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('is-broken');this.parentElement.classList.remove('has-photo')">
+                          {% endif %}
+                        </span>
+                        <span class="fight-card__opp-name">{{ f.opponent_name }}</span>
+                      </span>
+                    {% endif %}
+                  </div>
+                  <div class="fight-card__event">
+                    {% if f.event_internal_url %}
+                      <a href="{{ f.event_internal_url }}">{{ f.event_display }}</a>
+                    {% else %}
+                      <span>{{ f.event_display }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="fight-card__details">
+                  {% if f.method_raw %}
+                    <div class="fight-detail">
+                      <span>Метод</span>
+                      <strong>{{ f.method_ru }}</strong>
+                    </div>
+                  {% endif %}
+                  {% if f.round %}
+                    <div class="fight-detail">
+                      <span>Раунд</span>
+                      <strong>{{ f.round }}</strong>
+                    </div>
+                  {% endif %}
+                  {% if f.time %}
+                    <div class="fight-detail">
+                      <span>Время</span>
+                      <strong>{{ f.time }}</strong>
+                    </div>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+          <p class="panel__footnote">
+            История содержит только бои, проведённые в UFC. Полная карьера бойца может включать поединки в других организациях.
+          </p>
+        {% else %}
+          <div class="panel__empty">
+            <p>История боёв в UFC пока не загружена. Обновите профиль командой <code>python sync.py fighter {{ fighter.slug }}</code>.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="fighter-aside">
+      <section class="side-card side-card--identity">
+        <div class="side-card__head">
+          <h3>Карточка бойца</h3>
+        </div>
+        <ul class="kv-list">
+          <li><span>Полное имя</span><strong>{{ fighter.name }}</strong></li>
+          {% if fighter.nickname %}<li><span>Прозвище</span><strong>«{{ fighter.nickname }}»</strong></li>{% endif %}
+          <li><span>Дивизион</span><strong>{{ fighter.division_ru }}</strong></li>
+          <li><span>Рекорд MMA</span><strong>{{ fighter.record_line }}</strong></li>
+          {% if fighter.status %}<li><span>Статус</span><strong>{{ fighter.status }}</strong></li>{% endif %}
+          {% if fighter.height_in %}<li><span>Рост</span><strong>{{ (fighter.height_in * 2.54) | round | int }} см</strong></li>{% endif %}
+          {% if fighter.reach_in %}<li><span>Размах рук</span><strong>{{ (fighter.reach_in * 2.54) | round | int }} см</strong></li>{% endif %}
+          {% if fighter.octagon_debut %}<li><span>Дебют в UFC</span><strong>{{ fighter.octagon_debut }}</strong></li>{% endif %}
+        </ul>
+        {% if fighter.tags %}
+          <div class="side-card__tags">
+            {% for tag in fighter.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+          </div>
+        {% endif %}
+      </section>
+
+      {% if fighter.badges %}
+        <section class="side-card side-card--ranks">
+          <div class="side-card__head">
+            <h3>Позиции в рейтингах</h3>
+          </div>
+          <ul class="rank-links">
+            {% for b in fighter.badges %}
+              <li class="rank-links__item rank-links__item--{{ b.kind }}">
+                <span class="rank-links__label">{{ b.label }}</span>
+                {% if b.kind == 'champion' %}
+                  {% set anchor = 'division-' ~ b.label | replace('Чемпион · ', '') %}
+                  <a href="/rankings" class="rank-links__go">Рейтинги →</a>
+                {% elif b.kind == 'p4p' %}
+                  <a href="/rankings#p4p-{{ 'men' if '№' in b.label and fighter.rank_entry.p4p_men else 'women' }}" class="rank-links__go">Рейтинги →</a>
+                {% else %}
+                  <a href="/rankings" class="rank-links__go">Рейтинги →</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if fighter.rank_entry and fighter.rank_entry.p4p_men %}
+            <p class="side-card__note">P4P — рейтинг лучших бойцов независимо от весовой категории.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <section class="side-card side-card--source">
+        <div class="side-card__head">
+          <h3>Источник</h3>
+        </div>
+        <p>Данные профиля загружены с официального сайта UFC.</p>
+        <a class="source-link" href="{{ fighter.source_url }}" target="_blank" rel="noopener noreferrer">
+          <span>{{ fighter.source_url | replace('https://', '') }}</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+        </a>
+        {% if fighter.has_details %}
+          <p class="side-card__updated">Профиль обновлён: {{ fighter.detail_synced_label }}</p>
+        {% else %}
+          <p class="side-card__updated">Доступны только данные каталога. Подробный профиль загрузится автоматически при следующей синхронизации.</p>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</article>
+{% endblock %}

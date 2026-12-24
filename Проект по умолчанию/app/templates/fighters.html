@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fighter_card %}
+
+{% block body_class %}page-fighters{% endblock %}
+{% block page_id %}fighters{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head__inner">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__dot"></span> Каталог бойцов</p>
+      <h1 class="page-title">Все бойцы <span>UFC</span></h1>
+      <p class="page-lead">{{ total }} бойцов в базе. Поиск понимает русское и латинское написание имён, прозвища и slug.</p>
+    </div>
+    <div class="page-head__chips">
+      <a class="chip {% if status == 'champions' %}is-active{% endif %}" href="/fighters?status=champions">Чемпионы</a>
+      <a class="chip {% if status == 'ranked' %}is-active{% endif %}" href="/fighters?status=ranked">В рейтингах</a>
+      <a class="chip {% if status == 'all' and not division and not q and sort == 'wins' %}is-active{% endif %}" href="/fighters?sort=wins">Больше всего побед</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--catalog">
+  <div class="container">
+    <form class="filters" method="get" action="/fighters" id="fighters-filters" role="search" aria-label="Фильтры каталога бойцов">
+      <div class="filters__search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7"/></svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="Имя, фамилия или прозвище — например, Махачев" aria-label="Поиск по каталогу" maxlength="80" autocomplete="off">
+      </div>
+      <label class="filters__field">
+        <span>Дивизион</span>
+        <select name="division" data-autosubmit>
+          <option value="">Все дивизионы</option>
+          {% for opt in division_options %}
+            <option value="{{ opt.value }}" {% if division == opt.value %}selected{% endif %}>{{ opt.label }} · {{ opt.count }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="filters__field">
+        <span>Статус</span>
+        <select name="status" data-autosubmit>
+          <option value="all" {% if status == 'all' %}selected{% endif %}>Все бойцы</option>
+          <option value="champions" {% if status == 'champions' %}selected{% endif %}>Чемпионы</option>
+          <option value="ranked" {% if status == 'ranked' %}selected{% endif %}>В рейтингах</option>
+          <option value="unranked" {% if status == 'unranked' %}selected{% endif %}>Без рейтинга</option>
+        </select>
+      </label>
+      <label class="filters__field">
+        <span>Сортировка</span>
+        <select name="sort" data-autosubmit>
+          <option value="rank" {% if sort == 'rank' %}selected{% endif %}>По рейтингу</option>
+          <option value="name" {% if sort == 'name' %}selected{% endif %}>По алфавиту</option>
+          <option value="wins" {% if sort == 'wins' %}selected{% endif %}>По числу побед</option>
+        </select>
+      </label>
+      <div class="filters__actions">
+        <button class="btn btn--primary btn--sm" type="submit">Найти</button>
+        {% if active_filters %}<a class="btn btn--ghost btn--sm" href="{{ reset_url }}">Сбросить</a>{% endif %}
+      </div>
+    </form>
+
+    <div class="catalog-bar">
+      <p class="catalog-bar__count">
+        {% if total %}
+          Показаны <strong>{{ range_start }}–{{ range_end }}</strong> из <strong>{{ total }}</strong>
+          {% if q %}по запросу «{{ q }}»{% endif %}
+        {% else %}
+          Ничего не найдено
+        {% endif %}
+      </p>
+      {% if active_filters %}
+        <div class="catalog-bar__active">
+          {% if q %}<span class="tag">Запрос: {{ q }}</span>{% endif %}
+          {% if division %}<span class="tag">{{ division_ru(division) }}</span>{% endif %}
+          {% if status != 'all' %}<span class="tag">{{ {'champions': 'Чемпионы', 'ranked': 'В рейтингах', 'unranked': 'Без рейтинга'}[status] }}</span>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if items %}
+      <div class="fighters-grid">
+        {% for view in items %}
+          {{ fighter_card(view) }}
+        {% endfor %}
+      </div>
+
+      {% if pages > 1 %}
+        <nav class="pagination" aria-label="Страницы каталога">
+          {% if prev_url %}
+            <a class="pagination__arrow" href="{{ prev_url }}" aria-label="Предыдущая страница">←</a>
+          {% else %}
+            <span class="pagination__arrow is-disabled" aria-hidden="true">←</span>
+          {% endif %}
+          <div class="pagination__list">
+            {% for p in pagination %}
+              {% if p.ellipsis %}
+                <span class="pagination__dots">…</span>
+              {% elif p.current %}
+                <span class="pagination__num is-current" aria-current="page">{{ p.number }}</span>
+              {% else %}
+                <a class="pagination__num" href="{{ p.url }}">{{ p.number }}</a>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% if next_url %}
+            <a class="pagination__arrow" href="{{ next_url }}" aria-label="Следующая страница">→</a>
+          {% else %}
+            <span class="pagination__arrow is-disabled" aria-hidden="true">→</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7"/><path d="M8.5 11h5"/></svg>
+        </div>
+        <h3>Бойцы не найдены</h3>
+        <p>Попробуйте изменить запрос или сбросить фильтры. Например, введите фамилию латиницей: <code>Makhachev</code>.</p>
+        <a class="btn btn--primary" href="{{ reset_url }}">Сбросить фильтры</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

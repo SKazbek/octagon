@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block body_class %}page-event{% endblock %}
+{% block page_id %}event{% endblock %}
+
+{% macro corner(c, fight) -%}
+  <div class="bout__corner bout__corner--{{ c.color }} {% if c.is_winner %}is-winner{% endif %} {% if fight.has_result and not c.is_winner %}is-loser{% endif %}">
+    <div class="bout__portrait-wrap">
+      {% if c.rank_display and c.rank_display == 'Чемпион' %}
+        <span class="bout__champ" title="Действующий чемпион">C</span>
+      {% endif %}
+      <span class="portrait portrait--bout {% if c.image %}has-photo{% endif %}">
+        <span class="portrait__initials" aria-hidden="true">{{ c.initials }}</span>
+        {% if c.image %}
+          <img class="portrait__img" src="{{ c.image }}" alt="{{ c.name }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('is-broken');this.parentElement.classList.remove('has-photo')">
+        {% endif %}
+      </span>
+    </div>
+    <div class="bout__fighter">
+      {% if c.rank_display %}
+        <span class="bout__rank">{{ c.rank_display }}</span>
+      {% endif %}
+      {% if c.url %}
+        <a class="bout__name" href="{{ c.url }}">{{ c.name }}</a>
+      {% else %}
+        <span class="bout__name">{{ c.name or 'Соперник уточняется' }}</span>
+      {% endif %}
+      <div class="bout__sub">
+        {% if c.country %}<span class="bout__country">{{ c.country }}</span>{% endif %}
+        {% if c.odds %}<span class="bout__odds" title="Коэффициент букмекеров">{{ c.odds }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% block content %}
+{% set ev = event %}
+<section class="event-hero event-hero--detail {% if not ev.is_upcoming %}event-hero--past{% endif %}">
+  <div class="event-hero__media" aria-hidden="true">
+    {% if ev.image_url %}
+      <img src="{{ ev.image_url }}" alt="" referrerpolicy="no-referrer" fetchpriority="high">
+    {% else %}
+      <span class="event-hero__placeholder">UFC</span>
+    {% endif %}
+  </div>
+  <div class="event-hero__shade" aria-hidden="true"></div>
+  <div class="container event-hero__inner">
+    <nav class="crumbs crumbs--light" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span>/</span>
+      <a href="/events">События</a><span>/</span>
+      <span aria-current="page">{{ ev.name }}</span>
+    </nav>
+    <div class="event-hero__top">
+      {% if ev.is_upcoming %}
+        <span class="pill pill--live"><span class="pill__dot"></span> Предстоящее событие</span>
+      {% else %}
+        <span class="pill">Завершённое событие</span>
+      {% endif %}
+      {% if ev.title_fights %}
+        <span class="pill pill--gold">Титульных боёв: {{ ev.title_fights }}</span>
+      {% endif %}
+    </div>
+    <h1 class="event-hero__title">{{ ev.name }}</h1>
+    <p class="event-hero__subtitle">{{ ev.headline }}</p>
+    <div class="event-hero__facts">
+      <div class="event-fact">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        <div>
+          <strong>{{ ev.date.long }}</strong>
+          {% if ev.date.has_date %}
+            <span>{{ ev.date.weekday }} · {{ ev.date.time_et }} / {{ ev.date.time_msk }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="event-fact">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <div>
+          <strong>{{ ev.venue or ev.location_line }}</strong>
+          {% if ev.city or ev.country %}<span>{{ [ev.city, ev.country] | select | join(', ') }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="event-fact">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div>
+          <strong>{{ ev.fights_count }} {{ 'боёв' if ev.fights_count % 10 == 0 or ev.fights_count % 10 >= 5 or (ev.fights_count % 100 >= 11 and ev.fights_count % 100 <= 14) else ('бой' if ev.fights_count % 10 == 1 else 'боя') }} в карде</strong>
+          <span>данные карда: {{ ev.card_synced_label }}</span>
+        </div>
+      </div>
+    </div>
+    {% if ev.is_upcoming and ev.date.has_date %}
+      <div class="countdown" data-countdown="{{ ev.date.ts }}" aria-live="off">
+        <span class="countdown__title">До старта основного карда</span>
+        <div class="countdown__grid">
+          <div class="countdown__cell"><strong data-cd-days>—</strong><span>дней</span></div>
+          <div class="countdown__cell"><strong data-cd-hours>—</strong><span>часов</span></div>
+          <div class="countdown__cell"><strong data-cd-mins>—</strong><span>минут</span></div>
+          <div class="countdown__cell"><strong data-cd-secs>—</strong><span>секунд</span></div>
+        </div>
+        <span class="countdown__tz">Старт: {{ ev.date.long }}, {{ ev.date.time_et }} ({{ ev.date.time_msk }})</span>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--event-detail">
+  <div class="container event-layout">
+    <div class="event-main">
+      {% if ev.segments|length > 1 %}
+        <nav class="segment-nav" aria-label="Сегменты карда">
+          {% for seg in ev.segments %}
+            <a href="#segment-{{ loop.index }}"><span>{{ seg.title }}</span><small>{{ seg.count }}</small></a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+
+      {% if ev.fight_groups %}
+        {% for group in ev.fight_groups %}
+          <section class="card-group" id="segment-{{ loop.index }}">
+            <header class="card-group__head">
+              <div>
+                <p class="kicker">{{ 'Основной кард' if group.key == 'Main Card' else ('Предварительный кард' if group.key == 'Prelims' else 'Ранний предварительный кард') }}</p>
+                <h2 class="card-group__title">{{ group.title }}</h2>
+              </div>
+              <span class="pill pill--muted">{{ group.fights | length }} {{ 'боёв' if group.fights | length % 10 == 0 or group.fights | length % 10 >= 5 or (group.fights | length % 100 >= 11 and group.fights | length % 100 <= 14) else ('бой' if group.fights | length % 10 == 1 else 'боя') }}</span>
+            </header>
+
+            <div class="bouts">
+              {% for f in group.fights %}
+                <article class="bout {% if f.is_title %}bout--title{% endif %}">
+                  <header class="bout__top">
+                    <div class="bout__tags">
+                      <span class="bout__weight">{{ f.weight_display }}</span>
+                      {% if f.is_title and f.is_interim %}
+                        <span class="badge badge--champion">Временный титул</span>
+                      {% elif f.is_title %}
+                        <span class="badge badge--champion">Титульный бой</span>
+                      {% endif %}
+                    </div>
+                    {% if f.awards %}
+                      <div class="bout__awards">
+                        {% for a in f.awards %}<span class="award" title="{{ a.raw }}">★ {{ a.ru }}</span>{% endfor %}
+                      </div>
+                    {% endif %}
+                  </header>
+
+                  <div class="bout__matchup">
+                    {{ corner(f.red, f) }}
+                    <div class="bout__center">
+                      {% if f.has_result %}
+                        <div class="bout__result">
+                          {% if f.winner_corner == 'draw' %}
+                            <span class="bout__result-label bout__result-label--draw">Ничья</span>
+                          {% elif f.winner_corner == 'nc' %}
+                            <span class="bout__result-label bout__result-label--draw">Несостоявшийся</span>
+                          {% else %}
+                            <span class="bout__result-label">Победа</span>
+                            <span class="bout__result-winner">{{ f.red.name if f.winner_corner == 'red' else (f.blue.name if f.winner_corner == 'blue' else '—') }}</span>
+                          {% endif %}
+                          <span class="bout__result-method">{{ f.method_ru }}</span>
+                          {% if f.round or f.time %}
+                            <span class="bout__result-round">
+                              {% if f.round %}{{ f.round }} раунд{% endif %}{% if f.time %} · {{ f.time }}{% endif %}
+                            </span>
+                          {% endif %}
+                        </div>
+                      {% else %}
+                        <div class="bout__vs">
+                          <span class="bout__vs-word">VS</span>
+                          <span class="bout__vs-note">Бой ещё не состоялся</span>
+                        </div>
+                      {% endif %}
+                    </div>
+                    {{ corner(f.blue, f) }}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h3>Кард пока не опубликован</h3>
+          <p>Состав турнира ещё не загружен. Загляните позже или откройте официальную страницу события.</p>
+          <a class="btn btn--primary" href="{{ ev.source_url }}" target="_blank" rel="noopener noreferrer">Открыть на UFC.com</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="event-aside">
+      <section class="side-card">
+        <div class="side-card__head"><h3>О турнире</h3></div>
+        <ul class="kv-list">
+          <li><span>Название</span><strong>{{ ev.name }}</strong></li>
+          <li><span>Дата</span><strong>{{ ev.date.long }}</strong></li>
+          {% if ev.date.has_date %}
+            <li><span>Старт (ET)</span><strong>{{ ev.date.time_et }}</strong></li>
+            <li><span>Старт (МСК)</span><strong>{{ ev.date.time_msk }}</strong></li>
+          {% endif %}
+          {% if ev.venue %}<li><span>Арена</span><strong>{{ ev.venue }}</strong></li>{% endif %}
+          {% if ev.city %}<li><span>Город</span><strong>{{ ev.city }}</strong></li>{% endif %}
+          {% if ev.country %}<li><span>Страна</span><strong>{{ ev.country }}</strong></li>{% endif %}
+          <li><span>Боёв в карде</span><strong>{{ ev.fights_count }}</strong></li>
+        </ul>
+        <a class="source-link" href="{{ ev.source_url }}" target="_blank" rel="noopener noreferrer">
+          <span>{{ ev.source_url | replace('https://', '') }}</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+        </a>
+      </section>
+
+      {% if other_events %}
+        <section class="side-card">
+          <div class="side-card__head"><h3>Другие события</h3></div>
+          <div class="mini-events">
+            {% for e in other_events %}
+              <a class="mini-event" href="{{ e.url }}">
+                <span class="date-block date-block--sm">
+                  <span class="date-block__day">{{ e.date.day }}</span>
+                  <span class="date-block__month">{{ e.date.month_short }}</span>
+                </span>
+                <span class="mini-event__info">
+                  <strong>{{ e.name }}</strong>
+                  <small>{{ e.date.long }}{% if e.date.has_date %} · {{ e.date.time_et }}{% endif %}</small>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+          <a class="side-link" href="/events">Все события →</a>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fighter_card, fighter_photo, badge, event_date_block %}
+
+{% block body_class %}page-home{% endblock %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+{% set hero = hero_fighter %}
+<section class="hero-home">
+  <div class="hero-home__glow" aria-hidden="true"></div>
+  <div class="hero-home__grid" aria-hidden="true"></div>
+  <div class="container hero-home__inner">
+    <div class="hero-home__copy">
+      <p class="eyebrow"><span class="eyebrow__dot"></span> База данных UFC · сезон {{ current_year }}</p>
+      {% if hero %}
+        <div class="hero-home__rank">
+          {% if hero.rank_entry and hero.rank_entry.p4p_men %}
+            <span class="hero-home__rank-num">№{{ hero.rank_entry.p4p_men }}</span>
+            <span class="hero-home__rank-label">в рейтинге pound-for-pound</span>
+          {% else %}
+            <span class="hero-home__rank-label">Главная звезда октагона</span>
+          {% endif %}
+        </div>
+        <h1 class="hero-home__name">
+          {% set parts = hero.name.split(' ') %}
+          <span>{{ parts[0] }}</span>
+          <strong>{{ parts[1:] | join(' ') }}</strong>
+        </h1>
+        {% if hero.nickname %}
+          <p class="hero-home__nick">«{{ hero.nickname }}»</p>
+        {% endif %}
+        <div class="hero-home__tags">
+          {% for b in hero.badges %}{{ badge(b) }}{% endfor %}
+          <span class="badge badge--plain">{{ hero.division_ru }}</span>
+        </div>
+        <p class="hero-home__lede">
+          Действующий обладатель пояса и лидер рейтинга UFC. Актуальный рекорд, полная статистика
+          и история боёв в сильнейшем промоушене мира — в профиле бойца.
+        </p>
+        <div class="hero-home__record">
+          <div class="hero-home__record-main">
+            <span class="hero-home__record-num">{{ hero.wins }}<small>-{{ hero.losses }}-{{ hero.draws }}</small></span>
+            <span class="hero-home__record-label">победы — поражения — ничьи</span>
+          </div>
+          <div class="hero-home__record-mini">
+            {% if hero.win_streak is not none %}
+              <span><strong>{{ hero.win_streak }}</strong> серия побед</span>
+            {% endif %}
+            {% if hero.ko_wins is not none %}
+              <span><strong>{{ hero.ko_wins }}</strong> нокаутов</span>
+            {% endif %}
+            {% if hero.sub_wins is not none %}
+              <span><strong>{{ hero.sub_wins }}</strong> сабмишенов</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="hero-home__actions">
+          <a class="btn btn--primary btn--lg" href="{{ hero.url }}">
+            Открыть профиль
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn--ghost btn--lg" href="/rankings">Все рейтинги</a>
+        </div>
+      {% else %}
+        <h1 class="hero-home__name"><span>База бойцов</span><strong>UFC</strong></h1>
+        <p class="hero-home__lede">
+          Актуальные рейтинги, чемпионы, карды турниров и подробные профили бойцов из официального источника.
+        </p>
+        <div class="hero-home__actions">
+          <a class="btn btn--primary btn--lg" href="/fighters">Каталог бойцов</a>
+          <a class="btn btn--ghost btn--lg" href="/rankings">Рейтинги</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if hero %}
+      <div class="hero-home__visual">
+        <div class="hero-home__cutout" aria-hidden="true">
+          {% set cut = hero.hero_photo or hero.photo %}
+          {% if cut %}
+            <img src="{{ cut }}" alt="" referrerpolicy="no-referrer" fetchpriority="high">
+          {% endif %}
+        </div>
+        <div class="hero-home__watermark" aria-hidden="true">OCTAGON</div>
+        {% if hero.rank_entry and hero.rank_entry.champions %}
+          <div class="hero-home__belt">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l2 4-8 12L4 8l2-4Z"/><path d="M4 8h16"/></svg>
+            <span>
+              <small>Действующий чемпион</small>
+              <strong>{{ hero.rank_entry.champions[0].division_ru }}</strong>
+            </span>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="container">
+    <div class="stat-strip" aria-label="Статистика базы">
+      <div class="stat-strip__item">
+        <span class="stat-strip__num">{{ stats.athletes }}</span>
+        <span class="stat-strip__label">бойцов в каталоге</span>
+      </div>
+      <div class="stat-strip__item">
+        <span class="stat-strip__num">{{ stats.ranked }}</span>
+        <span class="stat-strip__label">в официальных рейтингах</span>
+      </div>
+      <div class="stat-strip__item">
+        <span class="stat-strip__num">{{ stats.detailed }}</span>
+        <span class="stat-strip__label">подробных профилей</span>
+      </div>
+      <div class="stat-strip__item">
+        <span class="stat-strip__num">{{ stats.events }}</span>
+        <span class="stat-strip__label">событий UFC</span>
+      </div>
+      <div class="stat-strip__item">
+        <span class="stat-strip__num">{{ stats.bouts }}</span>
+        <span class="stat-strip__label">боёв в кардах</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if champions %}
+<section class="section section--champions">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Пояса промоушена</p>
+        <h2 class="section-title">Чемпионы <span>UFC</span></h2>
+      </div>
+      <a class="link-more" href="/rankings">Все дивизионы
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="champions-grid">
+      {% for champ in champions %}
+        <a class="champ-card" href="{{ champ.url }}">
+          <span class="champ-card__media">
+            {{ fighter_photo(champ, 'portrait--champ') }}
+            <span class="champ-card__gold" aria-hidden="true"></span>
+          </span>
+          <span class="champ-card__body">
+            <span class="champ-card__division">{{ champ.rank_division }}</span>
+            <span class="champ-card__name">{{ champ.name }}</span>
+            <span class="champ-card__meta">
+              {% if champ.nickname %}<span class="champ-card__nick">«{{ champ.nickname }}»</span>{% endif %}
+              <span class="champ-card__record">{{ champ.record_display }}</span>
+            </span>
+          </span>
+          <span class="champ-card__belt" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 1.8 1.1L21 9l-9 12L3 9l2.2-4.9A2 2 0 0 1 7 3Zm-.2 2L5.2 8.5h3.1L9.5 5H6.8Zm5.2 0h-2.5L8.3 8.5h2.2L12 5Zm2.8 0h-2.7l1.2 3.5h2.2L15.3 5h-.5Zm2.9 0h-2.7l-1.2 3.5h2.2L17 5h-.3Z"/></svg>
+            <span>Чемпион</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--p4p">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Лучшие независимо от веса</p>
+        <h2 class="section-title">Рейтинг <span>P4P</span></h2>
+      </div>
+      <a class="link-more" href="/rankings#p4p-men">Полный рейтинг
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="p4p-layout">
+      {% if p4p_men %}
+      <div class="p4p-panel">
+        <div class="p4p-panel__head">
+          <h3>Мужской P4P</h3>
+          <span class="pill pill--muted">Топ-10</span>
+        </div>
+        <ol class="p4p-list">
+          {% for f in p4p_men %}
+            <li>
+              <a class="p4p-row" href="{{ f.url }}">
+                <span class="p4p-row__rank {% if loop.index == 1 %}p4p-row__rank--top{% endif %}">{{ f.rank_entry.p4p_men }}</span>
+                {{ fighter_photo(f, 'portrait--mini') }}
+                <span class="p4p-row__info">
+                  <span class="p4p-row__name">{{ f.name }}</span>
+                  <span class="p4p-row__meta">{{ f.division_ru }}{% if f.is_champion %} · чемпион{% endif %}</span>
+                </span>
+                <span class="p4p-row__record">{{ f.record_display }}</span>
+                <span class="p4p-row__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+      {% if p4p_women %}
+      <div class="p4p-panel p4p-panel--women">
+        <div class="p4p-panel__head">
+          <h3>Женский P4P</h3>
+          <span class="pill pill--muted">Топ-5</span>
+        </div>
+        <ol class="p4p-list">
+          {% for f in p4p_women %}
+            <li>
+              <a class="p4p-row" href="{{ f.url }}">
+                <span class="p4p-row__rank {% if loop.index == 1 %}p4p-row__rank--top{% endif %}">{{ f.rank_entry.p4p_women }}</span>
+                {{ fighter_photo(f, 'portrait--mini') }}
+                <span class="p4p-row__info">
+                  <span class="p4p-row__name">{{ f.name }}</span>
+                  <span class="p4p-row__meta">{{ f.division_ru }}{% if f.is_champion %} · чемпион{% endif %}</span>
+                </span>
+                <span class="p4p-row__record">{{ f.record_display }}</span>
+                <span class="p4p-row__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ol>
+        {% if p4p_men and p4p_men|length < 10 %}
+          <p class="p4p-panel__note">Рейтинг обновляется официально UFC после каждого турнира.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if upcoming or past %}
+<section class="section section--events">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Календарь турниров</p>
+        <h2 class="section-title">События <span>UFC</span></h2>
+      </div>
+      <a class="link-more" href="/events">Все события
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    {% if featured_event %}
+      {% set fe = featured_event %}
+      <a class="event-feature" href="{{ fe.url }}">
+        <span class="event-feature__bg" aria-hidden="true">
+          {% if fe.image_url %}<img src="{{ fe.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+        </span>
+        <span class="event-feature__shade" aria-hidden="true"></span>
+        <span class="event-feature__content">
+          <span class="event-feature__top">
+            {% if fe.is_upcoming %}<span class="pill pill--live"><span class="pill__dot"></span> Ближайшее событие</span>{% else %}<span class="pill">Последний турнир</span>{% endif %}
+            <span class="event-feature__date">{{ fe.date.long }}{% if fe.date.has_date %} · {{ fe.date.time_et }}{% endif %}</span>
+          </span>
+          <span class="event-feature__name">{{ fe.name }}</span>
+          <span class="event-feature__headline">{{ fe.headline }}</span>
+          <span class="event-feature__foot">
+            <span class="event-feature__loc">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+              {{ fe.location_line }}
+            </span>
+            <span class="event-feature__cta">Кард и детали
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </span>
+      </a>
+    {% endif %}
+
+    <div class="events-two-col">
+      <div class="events-col">
+        <div class="events-col__head">
+          <h3>Ближайшие турниры</h3>
+          <a href="/events#upcoming">Смотреть все</a>
+        </div>
+        {% if upcoming %}
+          <div class="event-list">
+            {% for e in upcoming %}
+              <a class="event-row" href="{{ e.url }}">
+                {{ event_date_block(e) }}
+                <span class="event-row__main">
+                  <span class="event-row__name">{{ e.name }}</span>
+                  <span class="event-row__headline">{{ e.headline }}</span>
+                  <span class="event-row__loc">{{ e.location_line }}</span>
+                </span>
+                <span class="event-row__side">
+                  <span class="event-row__time">{{ e.date.time_et }}</span>
+                  <span class="event-row__msk">{{ e.date.time_msk }}</span>
+                  <span class="event-row__arrow" aria-hidden="true">→</span>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty-note">Предстоящие события пока не загружены.</p>
+        {% endif %}
+      </div>
+      <div class="events-col">
+        <div class="events-col__head">
+          <h3>Последние результаты</h3>
+          <a href="/events#past">Смотреть все</a>
+        </div>
+        {% if past %}
+          <div class="event-list">
+            {% for e in past %}
+              <a class="event-row event-row--past" href="{{ e.url }}">
+                {{ event_date_block(e) }}
+                <span class="event-row__main">
+                  <span class="event-row__name">{{ e.name }}</span>
+                  <span class="event-row__headline">{{ e.headline }}</span>
+                  <span class="event-row__loc">{{ e.location_line }}</span>
+                </span>
+                <span class="event-row__side">
+                  <span class="pill pill--muted">Завершено</span>
+                  <span class="event-row__arrow" aria-hidden="true">→</span>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty-note">Прошедшие события пока не загружены.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--catalog-teaser">
+  <div class="container">
+    <div class="teaser">
+      <div class="teaser__copy">
+        <p class="kicker">Каталог промоушена</p>
+        <h2 class="section-title">Все бойцы <span>UFC</span></h2>
+        <p>
+          {{ stats.athletes }} действующих и бывших бойцов с поиском по русскому и латинскому написанию,
+          фильтрами по весовым категориям и статусу в рейтингах.
+        </p>
+        <div class="teaser__actions">
+          <a class="btn btn--primary" href="/fighters">Открыть каталог</a>
+          <a class="btn btn--ghost" href="/fighters?status=ranked">Рейтинговые бойцы</a>
+        </div>
+      </div>
+      <div class="teaser__cards">
+        {% for f in p4p_men[1:4] %}
+          {{ fighter_card(f, compact=True) }}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

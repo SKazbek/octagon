@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block body_class %}page-error{% endblock %}
+{% block page_id %}error{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="container error-page__inner">
+    <p class="error-page__code">{{ not_found_code or '404' }}</p>
+    <h1 class="error-page__title">{{ not_found_title or 'Страница вне октагона' }}</h1>
+    <p class="error-page__text">
+      {{ not_found_text or 'Такой страницы нет. Возможно, боец или событие ещё не загружены в базу, либо ссылка устарела.' }}
+    </p>
+    <div class="error-page__actions">
+      <a class="btn btn--primary btn--lg" href="/">На главную</a>
+      <a class="btn btn--ghost btn--lg" href="/fighters">Каталог бойцов</a>
+      <button class="btn btn--ghost btn--lg" type="button" data-search-open>Поиск бойца</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
