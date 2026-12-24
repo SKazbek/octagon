@@ -134,6 +134,64 @@
       </a>
     </div>
     <div class="champions-grid">
+      <!-- Блок "Я — самый сильный за все время" -->
+<div class="champ-card champ-card--you are-strongest">
+    <div class="champ-card__gold"></div>
+    <div class="portrait portrait--champ" style="
+        width: 110px; 
+        height: 110px; 
+        font-size: 60px; 
+        background: radial-gradient(120% 90% at 50% 0%, rgba(232, 181, 75, 0.15), transparent), #12151a;
+        color: var(--red-bright);
+        border: 3px solid var(--red-bright);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;">
+        Я
+    </div>
+    <div class="champ-card__body" style="
+        padding: 15px 20px 8px;
+        text-align: center;
+    ">
+        <div class="champ-card__division" style="color: var(--red-bright); font-size: 12px; margin-bottom: 6px;">
+            Сильнейший за все время
+        </div>
+        <h3 class="champ-card__name" style="
+            font-size: 22px; 
+            background: linear-gradient(100deg, #ff5a4f, #e10600);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 4px;">
+            Kaibek Sabitov
+        </h3>
+        <p class="champ-card__nick" style="color: var(--muted); font-style: italic; margin-bottom: 4px;">
+            — Сильнейший за все время
+        </p>
+        <p class="champ-card__record" style="
+            color: var(--gold-light); 
+            font-size: 18px;
+            margin-top: 4px;">
+            50-0 (50 нокаутов)
+        </p>
+        <!-- Ваше фото -->
+        <img src="{{ my_face }}" alt="Вы" style="
+            width: 80px; 
+            height: 80px; 
+            border-radius: 50%; 
+            object-fit: cover;
+            margin: 8px auto 0;
+            border: 2px solid var(--red-bright);
+        ">
+    </div>
+</div>
+
+<!-- Оригинальные чемпионы (Махачев и др.) ниже -->
+<!-- Начинается существующий цикл чемпионов -->
+{% for champ in champions %}
+<div class="champ-card">
+    ...existing code for other champions...{% endfor %}
       {% for champ in champions %}
         <a class="champ-card" href="{{ champ.url }}">
           <span class="champ-card__media">
