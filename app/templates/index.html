@@ -74,12 +74,9 @@
 
     {% if hero %}
       <div class="hero-home__visual">
-        <div class="hero-home__cutout" aria-hidden="true">
-          {% set cut = hero.hero_photo or hero.photo %}
-          {% if cut %}
-            <img src="{{ cut }}" alt="" referrerpolicy="no-referrer" fetchpriority="high">
-          {% endif %}
-        </div>
+<div class="hero-home__cutout" aria-hidden="true">
+  <img src="{{ url_for('static', filename='img/my-face.png') }}" alt="" referrerpolicy="no-referrer" fetchpriority="high">
+</div>
         <div class="hero-home__watermark" aria-hidden="true">OCTAGON</div>
         {% if hero.rank_entry and hero.rank_entry.champions %}
           <div class="hero-home__belt">
