@@ -173,12 +173,12 @@
   pointer-events: none;
 }
 .hero-home__cutout img {
-  max-width: 100%;
-  max-height: 100%;
+  max-width: 160%;
+  max-height: 160%;
   width: auto;
   height: auto;
   object-fit: contain;
-  object-position: bottom center;
+  object-position: right center;
   filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 38px rgba(225, 6, 0, 0.2));
   animation: heroFloat 7s ease-in-out infinite;
 }
