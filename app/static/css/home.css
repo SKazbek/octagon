@@ -739,3 +739,42 @@
   .event-row--past .pill { display: none; }
   .teaser__cards { gap: 8px; }
 }
+
+/* Стили для блока "Я — самый сильный" */
+.champ-card--you.are-strongest {
+    background: linear-gradient(180deg, #1a1710 0%, #0d0f13 100%);
+    border: 3px solid var(--red-bright);
+    border-radius: 18px;
+    margin: 20px 0;
+    position: relative;
+}
+
+.champ-card--you.are-strongest::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 30px;
+    background: var(--red-bright);
+    border-radius: 50%;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 30px;
+    text-align: center;
+    z-index: 2;
+    content: "Я";
+}
+
+.champ-card--you.are-strongest .portrait--champ {
+    color: var(--red-bright);
+    text-shadow: 0 0 20px rgba(225, 6, 0, 0.5);
+    font-size: 50px;
+}
+
+.champ-card--you.are-strongest .champ-card__record {
+    color: var(--gold-light);
+    font-size: 18px;
+}
