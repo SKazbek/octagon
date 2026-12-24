@@ -22,8 +22,8 @@
           {% endif %}
         </div>
         <h1 class="hero-home__name">
-  <span>Казыбек</span>
-  <strong>Сабитов</strong>
+  <span>Нариман</span>
+  <strong>Калитов</strong>
 </h1>
         {% if hero.nickname %}
           <p class="hero-home__nick">«{{ hero.nickname }}»</p>
@@ -37,7 +37,7 @@
         </p>
         <div class="hero-home__record">
           <div class="hero-home__record-main">
-            <span class="hero-home__record-num">{{ hero.wins }}<small>-0-{{ hero.draws }}</small></span>
+            <span class="hero-home__record-num">50<small>-0-{{ hero.draws }}</small></span>
             <span class="hero-home__record-label">победы — поражения — ничьи</span>
           </div>
           <div class="hero-home__record-mini">
@@ -74,7 +74,7 @@
     {% if hero %}
       <div class="hero-home__visual">
 <div class="hero-home__cutout" aria-hidden="true">
-  <img src="{{ url_for('static', filename='img/my-face.png') }}" alt="" referrerpolicy="no-referrer" fetchpriority="high">
+  <img src="{{ url_for('static', filename='img/my-photo.png') }}" alt="" referrerpolicy="no-referrer" fetchpriority="high">
 </div>
         <div class="hero-home__watermark" aria-hidden="true">OCTAGON</div>
         {% if hero.rank_entry and hero.rank_entry.champions %}
